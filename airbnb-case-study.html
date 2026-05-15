@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airbnb AI Systems Analysis | MIS 432 Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --coral: #FF385C;
+    --coral-light: #FF6B81;
+    --coral-pale: #FFF0F2;
+    --dark: #1A1A2E;
+    --mid: #3D3D5C;
+    --gray: #6B6B8A;
+    --light: #F7F7FC;
+    --white: #FFFFFF;
+    --border: #E8E8F0;
+    --card-shadow: 0 2px 20px rgba(26,26,46,0.07);
+    --card-shadow-hover: 0 8px 40px rgba(26,26,46,0.13);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 40px;
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .airbnb-icon {
+    width: 28px;
+    height: 28px;
+    fill: var(--coral);
+  }
+
+  .header-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--dark);
+    letter-spacing: -0.3px;
+  }
+
+  nav {
+    display: flex;
+    gap: 28px;
+  }
+
+  nav a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--coral); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--dark) 0%, #2D1B4E 50%, #1A1A2E 100%);
+    color: var(--white);
+    padding: 80px 40px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,56,92,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 10%;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,56,92,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,56,92,0.2);
+    border: 1px solid rgba(255,56,92,0.4);
+    color: #FF8FA3;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    max-width: 700px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: #FF8FA3;
+  }
+
+  .hero-subtitle {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 36px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  .exec-summary {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 760px;
+    backdrop-filter: blur(10px);
+  }
+
+  .exec-summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral-light);
+    margin-bottom: 12px;
+  }
+
+  .exec-summary p {
+    color: rgba(255,255,255,0.82);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* MAIN LAYOUT */
+  .main-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 52px 40px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 36px;
+    align-items: start;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: sticky;
+    top: 84px;
+  }
+
+  .sidebar-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 18px;
+  }
+
+  .finding {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .finding:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .finding-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--coral-pale);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .finding-text {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.55;
+  }
+
+  .finding-text strong {
+    display: block;
+    color: var(--dark);
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+
+  .verdict-box {
+    background: linear-gradient(135deg, var(--coral) 0%, #E8264A 100%);
+    border-radius: 14px;
+    padding: 22px 24px;
+    color: white;
+  }
+
+  .verdict-box .sidebar-label {
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 10px;
+  }
+
+  .verdict-box p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.92);
+  }
+
+  .verdict-box strong {
+    color: white;
+    font-size: 16px;
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  /* SECTIONS */
+  .sections { min-width: 0; }
+
+  .section-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 36px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .section-card:hover {
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--coral-pale);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .section-meta { flex: 1; }
+
+  .section-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 4px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+
+  .section-body p {
+    color: var(--mid);
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .section-body p:last-child { margin-bottom: 0; }
+
+  .analysis-block {
+    background: var(--coral-pale);
+    border-left: 3px solid var(--coral);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 20px;
+    margin-top: 20px;
+  }
+
+  .analysis-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+
+  .analysis-block p {
+    color: var(--mid);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .analysis-block p:last-child { margin-bottom: 0; }
+
+  /* DATA TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+
+  .data-table th {
+    background: var(--light);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--gray);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--mid);
+    vertical-align: top;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .data-table tr:hover td { background: var(--light); }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tag-warning { background: #FFF3CD; color: #856404; }
+  .tag-danger  { background: #FFE0E5; color: var(--coral); }
+  .tag-ok      { background: #D4EDDA; color: #155724; }
+
+  /* PRICING BREAKDOWN */
+  .price-breakdown {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .price-row:last-child { border-bottom: none; }
+  .price-row.total { font-weight: 700; font-size: 16px; color: var(--dark); padding-top: 12px; }
+  .price-label { color: var(--mid); }
+  .price-val { font-weight: 600; }
+  .price-val.neg { color: var(--coral); }
+  .price-val.pos { color: #2E7D32; }
+  .price-val.base { color: var(--dark); }
+
+  /* LISTING COPY */
+  .listing-box {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--mid);
+    line-height: 1.7;
+    font-style: italic;
+    border-left: 3px solid var(--border);
+  }
+
+  .listing-box strong {
+    display: block;
+    font-style: normal;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  /* REVENUE COMPARISON */
+  .revenue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .revenue-card {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+
+  .revenue-card.winner {
+    border-color: #2E7D32;
+    background: #F1FBF3;
+  }
+
+  .revenue-card.loser {
+    border-color: var(--border);
+    opacity: 0.8;
+  }
+
+  .revenue-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--dark);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .revenue-card.winner .revenue-amount { color: #2E7D32; }
+
+  .revenue-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .revenue-note {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 8px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.6);
+    padding: 40px;
+    text-align: center;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: white;
+    margin-bottom: 6px;
+  }
+
+  .footer-course {
+    font-size: 13px;
+    margin-bottom: 20px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    color: var(--coral-light);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--coral); }
+
+  .footer-divider {
+    width: 40px;
+    height: 2px;
+    background: var(--coral);
+    margin: 24px auto;
+    border-radius: 2px;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .main-wrapper { grid-template-columns: 1fr; padding: 32px 20px; }
+    .sidebar { position: static; }
+    .hero { padding: 52px 20px 48px; }
+    header { padding: 0 20px; }
+    nav { display: none; }
+    .revenue-grid { grid-template-columns: 1fr; }
+    .section-card { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg class="airbnb-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 1C10.925 1 6.5 6.925 6.5 13.5c0 3.675 1.425 6.95 3.65 9.175L16 31l5.85-8.325C24.075 20.45 25.5 17.175 25.5 13.5 25.5 6.925 21.075 1 16 1zm0 17c-2.485 0-4.5-2.015-4.5-4.5S13.515 9 16 9s4.5 2.015 4.5 4.5S18.485 18 16 18z"/>
+      </svg>
+      <span class="header-name">[YOUR NAME]</span>
+    </div>
+    <nav>
+      <a href="#matching">Matching</a>
+      <a href="#embedding">Embedding</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#support">Support</a>
+      <a href="#genai">GenAI</a>
+      <a href="#regulatory">Regulatory</a>
+      <a href="#recommendation">Recommendation</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">📍 MIS 432 · AI in Business · [YOUR UNIVERSITY]</div>
+    <h1>Airbnb AI Systems Analysis:<br><em>New Host Evaluation</em> — Valencia, Spain</h1>
+    <p class="hero-subtitle">Systems Analysis Internship Project · Spring 2025</p>
+    <div class="exec-summary">
+      <div class="exec-summary-label">Executive Summary</div>
+      <p>This analysis evaluates six AI systems underlying Airbnb's host experience — matching, embedding, dynamic pricing, support escalation, generative content, and regulatory risk — through the lens of a new host (Elena) listing a two-bedroom apartment in Ruzafa, Valencia. The analysis found that Airbnb's Smart Pricing algorithm, while partially interpretable, cannot account for a host's financial floor, and that Valencia's current regulatory environment already produces lower annual revenue than a long-term lease. The recommendation is a hybrid approach with long-term rental as the baseline, with STR only if a license is secured and the financial model holds under a tighter cap.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<div class="main-wrapper">
+
+  <!-- SECTIONS COLUMN -->
+  <div class="sections">
+
+    <!-- 1. MATCHING -->
+    <div class="section-card" id="matching">
+      <div class="section-header">
+        <div class="section-icon">🔍</div>
+        <div class="section-meta">
+          <div class="section-number">Section 01</div>
+          <h2 class="section-title">Matching System Evaluation</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>By 2026, Airbnb has largely shed its identity as a simple search engine, evolving into a sophisticated AI-driven Matching Engine. Using machine learning in a hybrid model, the system provides partial transparency — users can see what factors are adding or subtracting cost from each booking, rather than facing a completely opaque algorithm.</p>
+        <p>This system serves both hosts and guests simultaneously: Smart Pricing helps hosts set competitive rates, while embedding and data clustering power guest recommendations for locations they may not have considered. The two pipelines are deeply interconnected — a host's position in the embedding space directly determines which guests ever see the listing.</p>
+        <p>The system now prioritizes a listing's ability to convert a search into a booking, and a booking into a 5-star review. Review velocity, response rate, and acceptance rate are all weighted features in the ranking model. For a new host with no reviews, this creates a structural disadvantage that price alone cannot fully overcome.</p>
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>The most important implication for Elena is that she enters the matching system at a disadvantage — not because her listing is poor, but because the model has no positive signal to rank on yet. She has no review history, no acceptance rate, and no response pattern on record. The system defaults toward established hosts in the same cluster. Her first priority should be generating her initial reviews as quickly as possible, even at a slightly below-market rate, to build the signals the algorithm needs to surface her listing competitively.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. EMBEDDING -->
+    <div class="section-card" id="embedding">
+      <div class="section-header">
+        <div class="section-icon">📐</div>
+        <div class="section-meta">
+          <div class="section-number">Section 02</div>
+          <h2 class="section-title">Embedding &amp; Positioning Analysis</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Airbnb's search and recommendation system converts each listing into a dense vector — an embedding — that captures its semantic attributes: location, amenities, price tier, guest capacity, and listing language. When a guest searches, their query is also converted into a vector, and the system surfaces listings whose vectors sit closest in embedding space to the query.</p>
+        <p>This means two listings with nearly identical features can have very different visibility depending on how they are described. A listing that uses the exact terminology guests search for ("rooftop terrace," "remote work setup," "Ruzafa neighborhood") will have its vector land closer to more search queries than one that describes the same features in generic language.</p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Positioning Factor</th>
+              <th>Weak Signal</th>
+              <th>Strong Signal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Headline</td>
+              <td>"Nice apartment near beach"</td>
+              <td>"Ruzafa Retreat | Rooftop, Beach &amp; Best Restaurants"</td>
+            </tr>
+            <tr>
+              <td>Description language</td>
+              <td>"Great place to stay in Valencia"</td>
+              <td>"Heart of Valencia's restaurant district, 10 min walk to the Mediterranean"</td>
+            </tr>
+            <tr>
+              <td>Amenity labels</td>
+              <td>"Has wifi and workspace"</td>
+              <td>"Fast wifi, dedicated desk — remote-work ready"</td>
+            </tr>
+            <tr>
+              <td>Guest profile targeting</td>
+              <td>Generic description</td>
+              <td>Couples-specific language: "quiet evenings," "candlelit streets"</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>A classmate with an identical resume getting 10x more recruiter views — the same phenomenon applies here. Elena's listing could be factually identical to a competitor's and still rank far lower if the language doesn't align with how guests phrase their searches. The fix isn't adding more features; it's aligning the description vocabulary to the cluster centroid. Reverse-engineering the language from top-ranked comparable listings is the highest-leverage positioning action available before the first booking.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SMART PRICING -->
+    <div class="section-card" id="pricing">
+      <div class="section-header">
+        <div class="section-icon">💶</div>
+        <div class="section-meta">
+          <div class="section-number">Section 03</div>
+          <h2 class="section-title">Smart Pricing Evaluation</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Smart Pricing adjusts a host's nightly rate dynamically based on six inputs: base rate, seasonal demand, day-of-week patterns, lead time (how far in advance the booking is made), local events, and supply conditions in the listing's cluster. The algorithm's objective is to maximize booking probability — not to maximize the host's revenue or respect a personal financial floor.</p>
+        <p>I tested the algorithm using a real support case: Maria, a Superhost whose Saturday rate dropped from a base of €82 to a suggested price of €62. The breakdown illustrates how multiple factors compound:</p>
+
+        <div class="price-breakdown">
+          <div class="price-row">
+            <span class="price-label">Base rate</span>
+            <span class="price-val base">€82.00</span>
+          </div>
+          <div class="price-row">
+            <span class="price-label">Winter season adjustment</span>
+            <span class="price-val neg">−€15.00</span>
+          </div>
+          <div class="price-row">
+            <span class="price-label">Saturday premium</span>
+            <span class="price-val pos">+€18.00</span>
+          </div>
+          <div class="price-row">
+            <span class="price-label">Last-minute booking penalty (tomorrow)</span>
+            <span class="price-val neg">−€18.00</span>
+          </div>
+          <div class="price-row">
+            <span class="price-label">Local oversupply (38/62 cluster listings empty)</span>
+            <span class="price-val neg">−€5.00</span>
+          </div>
+          <div class="price-row total">
+            <span class="price-label">Smart Pricing suggestion</span>
+            <span class="price-val base">€62.00</span>
+          </div>
+        </div>
+
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>The algorithm's partial interpretability is genuinely useful — hosts can see directional signals — but the specific magnitude of each adjustment is not disclosed. More importantly, Smart Pricing cannot account for the host's personal financial obligations. It doesn't know Maria's mortgage. It doesn't know Elena's minimum acceptable rate. Setting a price floor in listing settings is not optional for hosts who have a financial baseline they need to protect — it's essential.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. SUPPORT -->
+    <div class="section-card" id="support">
+      <div class="section-header">
+        <div class="section-icon">🎧</div>
+        <div class="section-meta">
+          <div class="section-number">Section 04</div>
+          <h2 class="section-title">Support Escalation Response</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Using Maria's case as a live escalation scenario, I drafted both a host-specific response and a reusable support template that any agent could apply when a host questions why Smart Pricing changed their rate.</p>
+
+        <div class="listing-box">
+          <strong>Direct Response to Maria (100-word limit)</strong>
+          Hi Maria, I completely understand the frustration — seeing your Saturday rate drop below what you'd expect stings, especially for a weekend booking. Here's what happened: your base rate is €82, but four factors pulled it down. Winter seasonality subtracted €15, last-minute availability (tomorrow's date) subtracted another €18, and local oversupply — 38 of 62 nearby listings are vacant tonight — took off €5. The Saturday premium added back €18, landing at €62. Smart Pricing is trying to maximize your booking odds given tonight's market. That said, it's just a suggestion — you can override it to any rate you'd like right now.
+        </div>
+
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>The core support challenge is that the host feels the algorithm is working against them. It's not — it's optimizing for a different objective than theirs. The job of the support response is to bridge that gap: explain what the system is maximizing for, show the math, and immediately restore the host's sense of agency by reminding them they can override. Leading with empathy before the technical explanation is not just tone management — it's the structural choice that determines whether the host reads the rest of the message.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GENAI -->
+    <div class="section-card" id="genai">
+      <div class="section-header">
+        <div class="section-icon">✍️</div>
+        <div class="section-meta">
+          <div class="section-number">Section 05</div>
+          <h2 class="section-title">GenAI Content Audit</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>I used Claude to draft a listing title and description for Elena's Ruzafa apartment, then evaluated the output against a specific target audience (couples) and revised it. The exercise demonstrated both the utility and the limitations of unedited AI-generated content.</p>
+
+        <div class="listing-box">
+          <strong>AI First Draft — Generic (unfocused audience)</strong>
+          Stay in the heart of Ruzafa, Valencia's most vibrant neighborhood — surrounded by some of the city's best restaurants, cafés, and local life. The beach is a 10-minute walk away. Working remotely? There's fast wifi and a dedicated desk. The highlight is the rooftop terrace — a quiet spot to have your morning coffee or wind down with city views at the end of the day.
+        </div>
+
+        <div class="listing-box">
+          <strong>Revised Draft — Couples-targeted (after editing)</strong>
+          Ruzafa is Valencia's most beloved neighborhood — and this is a great spot to experience it together. You're surrounded by candlelit restaurants, weekend markets, and the kind of streets worth wandering with nowhere to be. The beach is a 10-minute walk. The apartment has two bedrooms, a renovated kitchen for lazy mornings in, and a rooftop terrace with city views perfect for a quiet evening with a glass of wine. Fast wifi and a dedicated desk are there if you need them — but honestly, you probably won't.
+        </div>
+
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>The first draft was functional but optimized for the wrong guest profile. The "working remotely?" line fit a digital nomad persona, not a couple on a romantic trip. Em-dashes made it feel like polished copy rather than a real host's voice. The risk of submitting AI-generated content without editing isn't just tonal — it's strategic. AI writes for the average case. It doesn't know the specific audience you're targeting or the exact cluster you're trying to reach in the matching system. The judgment about whether a draft is right for the context has to come from the analyst, not the model.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. REGULATORY -->
+    <div class="section-card" id="regulatory">
+      <div class="section-header">
+        <div class="section-icon">⚖️</div>
+        <div class="section-meta">
+          <div class="section-number">Section 06</div>
+          <h2 class="section-title">Regulatory Risk Assessment</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>I analyzed Airbnb's regulatory exposure across four cities, comparing listing density as a percentage of housing stock against current regulatory status. Valencia's position in the dataset is the key finding.</p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>City</th>
+              <th>Listings</th>
+              <th>% Housing Stock</th>
+              <th>Regulatory Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Valencia</strong></td>
+              <td>28,000</td>
+              <td><strong>3.2%</strong></td>
+              <td><span class="tag tag-warning">90-day cap · at risk</span></td>
+            </tr>
+            <tr>
+              <td>Barcelona</td>
+              <td>10,000</td>
+              <td>1.5%</td>
+              <td><span class="tag tag-danger">Declining · 2028 non-renewal</span></td>
+            </tr>
+            <tr>
+              <td>Mexico City</td>
+              <td>35,000+</td>
+              <td>2.0%</td>
+              <td><span class="tag tag-ok">Light regulation</span></td>
+            </tr>
+            <tr>
+              <td>Berlin</td>
+              <td>12,000</td>
+              <td>0.6%</td>
+              <td><span class="tag tag-ok">Stable</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>At €90/night under the current 90-day cap, Elena's projected STR revenue is approximately €8,100 annually — already €2,700 below what a long-term rental generates:</p>
+
+        <div class="revenue-grid">
+          <div class="revenue-card winner">
+            <div class="revenue-amount">€10,800</div>
+            <div class="revenue-label">Long-Term Rental</div>
+            <div class="revenue-note">12-month lease · stable income</div>
+          </div>
+          <div class="revenue-card loser">
+            <div class="revenue-amount">€8,100</div>
+            <div class="revenue-label">Airbnb (90-day cap)</div>
+            <div class="revenue-note">€90/night · current rules</div>
+          </div>
+        </div>
+
+        <p>If the cap tightens to 60 days, revenue falls to approximately €5,400 — roughly half the long-term baseline. A full ban or license freeze would reduce STR income to zero.</p>
+
+        <div class="analysis-block">
+          <div class="analysis-label">My Analysis</div>
+          <p>Valencia's 3.2% housing stock penetration exceeds Barcelona at the point Barcelona began tightening — and Barcelona is now executing a non-renewal policy leading to effective prohibition by 2028. The regulatory ratchet in high-density urban STR markets only moves in one direction once housing affordability becomes a voting issue. Elena should stress-test her model assuming a 60-day cap, not the current 90 days. If the numbers only work under current rules, the risk is not hedged — it's deferred.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. RECOMMENDATION -->
+    <div class="section-card" id="recommendation">
+      <div class="section-header">
+        <div class="section-icon">🎯</div>
+        <div class="section-meta">
+          <div class="section-number">Section 07</div>
+          <h2 class="section-title">Final Recommendation</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>My recommendation is straightforward: rent the apartment long-term.</p>
+        <p>Airbnb's Smart Pricing system dropped a comparable Valencia listing to €62 on a Saturday because of last-minute timing and local oversupply — factors Elena can't control and the algorithm won't explain in full detail. At her expected rate of €90/night, the 90-day cap limits her to €8,100 annually, which is already €2,700 less than a standard long-term lease generates without any of the management overhead. And Valencia's regulatory environment, with 3.2% of housing stock on Airbnb — higher than Barcelona when Barcelona started cracking down — suggests that €8,100 ceiling is more likely to fall than hold.</p>
+        <p>There's also something the financial comparison doesn't fully capture. Smart Pricing optimizes for booking likelihood, not for Elena's financial floor. The system has no visibility into what she actually needs to cover each month. A long-term lease gives her that certainty.</p>
+        <p>What she gives up is real. A well-positioned Airbnb in Ruzafa — in the heart of Valencia's restaurant district, ten minutes from the beach, with a rooftop terrace — could command strong occupancy during peak season. The upside exists. But it depends on regulations holding, on Elena building enough reviews to compete, and on the matching algorithm surfacing her listing before established Superhosts in the same cluster.</p>
+
+        <div class="analysis-block">
+          <div class="analysis-label">Final Recommendation</div>
+          <p><strong>Hybrid approach with long-term as the baseline.</strong> Elena should secure a long-term lease as her primary income stream. If she obtains a valid STR license and sets a minimum price floor in her Airbnb settings, she can pursue short-term bookings opportunistically during peak periods — but only if the long-term fallback independently covers her financial obligations. The STR upside is real; the downside risk under tightening regulation is more certain than the upside. Build the fallback first.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sections -->
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <div class="sidebar-label">⭐ Key Findings</div>
+
+      <div class="finding">
+        <div class="finding-icon">📉</div>
+        <div class="finding-text">
+          <strong>STR Already Underperforms</strong>
+          Under Valencia's 90-day cap at €90/night, Airbnb revenue (€8,100) falls €2,700 short of long-term rental income before any regulatory tightening.
+        </div>
+      </div>
+
+      <div class="finding">
+        <div class="finding-icon">🗺️</div>
+        <div class="finding-text">
+          <strong>Valencia is Above Barcelona's Tipping Point</strong>
+          At 3.2% housing stock penetration — higher than Barcelona when it began enforcement — Valencia's regulatory trajectory points toward stricter caps, not stability.
+        </div>
+      </div>
+
+      <div class="finding">
+        <div class="finding-icon">🧠</div>
+        <div class="finding-text">
+          <strong>Smart Pricing Is Blind to Financial Floors</strong>
+          The algorithm cannot account for a host's personal financial obligations. Setting a minimum price is essential, not optional, for hosts with fixed costs.
+        </div>
+      </div>
+
+      <div class="finding">
+        <div class="finding-icon">🎯</div>
+        <div class="finding-text">
+          <strong>Embedding Position Determines Visibility</strong>
+          Listing language — not just features — determines which guest searches a property appears in. Vocabulary alignment to top-ranked comparable listings is the highest-leverage early action.
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <div class="sidebar-label">Recommendation</div>
+      <strong>Long-Term Lease First</strong>
+      <p>The financial data, regulatory environment, and algorithm limitations all point the same direction. Build the fallback before pursuing the upside.</p>
+    </div>
+
+    <div class="sidebar-card" style="margin-top:20px;">
+      <div class="sidebar-label">🏛️ About This Project</div>
+      <p style="font-size:13px;color:var(--gray);line-height:1.6;">
+        Systems analysis of Airbnb's AI infrastructure through the lens of a new host onboarding in Valencia, Spain. Completed as part of MIS 432 · AI in Business at [YOUR UNIVERSITY].<br><br>
+        <strong style="color:var(--dark);font-size:12px;">Tools used:</strong><br>
+        <span style="color:var(--mid);font-size:12px;">Airbnb Internal Dashboard · Claude (Anthropic) · Python · Excel</span>
+      </p>
+    </div>
+
+  </aside>
+
+</div><!-- /main-wrapper -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-name">[YOUR NAME]</div>
+    <div class="footer-course">MIS 432 · AI in Business · [YOUR UNIVERSITY] · Spring 2025</div>
+    <div class="footer-divider"></div>
+    <div class="footer-links">
+      <a href="mailto:youremail@example.com">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        [YOUR EMAIL]
+      </a>
+      <a href="https://linkedin.com/in/yourprofile" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        [YOUR LINKEDIN]
+      </a>
+    </div>
+    <div class="footer-copy">Built for MIS 432 · All analysis is original work · &copy; 2025</div>
+  </div>
+</footer>
+
+</body>
+</html>
